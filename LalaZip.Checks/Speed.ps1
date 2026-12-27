@@ -2,10 +2,11 @@
 param(
   [Parameter(Mandatory)][string]$BaseRoot,
   [Parameter(Mandatory)][string]$NewRoot,
-  [int]$Rounds = 12
+  [Parameter(Mandatory)][ValidateSet('small', 'large')][string]$Archive,
+  [int]$Rounds = 8
 )
 $ErrorActionPreference = 'Stop'
-$Out = Join-Path (Get-Location) 'result-speed'
+$Out = Join-Path (Get-Location) "result-speed-$Archive"
 New-Item -ItemType Directory -Force $Out | Out-Null
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -16,10 +17,8 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading;
 public static class Speed {
-  struct Rect { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string name, string title);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
-  [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr window, ref Point point);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int id);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
@@ -74,38 +73,36 @@ $Packages = @(
   @{ Name = 'new'; Alias = "$Apps\LalaZip.exe"; ToolBar = 8; List = 128 }
 )
 
-New-Item -ItemType Directory -Force C:\speed\many | Out-Null
-1..12 | ForEach-Object { [IO.File]::WriteAllText("C:\speed\many\file$_.txt", 'x' * 2000) }
+New-Item -ItemType Directory -Force C:\speed | Out-Null
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory('C:\speed\many', 'C:\speed\small.zip')
-$Zip = [IO.Compression.ZipFile]::Open('C:\speed\large.zip', 'Create')
-1..20000 | ForEach-Object { $Zip.CreateEntry("file$_.txt").Open().Dispose() }
+$Zip = [IO.Compression.ZipFile]::Open("C:\speed\$Archive.zip", 'Create')
+$Types = 'txt', 'pdf', 'png', 'docx', 'exe', 'mp3'
+$Count = if ($Archive -eq 'large') { 20000 } else { 12 }
+1..$Count | ForEach-Object { $Zip.CreateEntry("file$_.$($Types[$_ % 6])").Open().Dispose() }
 $Zip.Dispose()
 
 $Names = 'window', 'toolbar', 'list', 'cpu', 'memory', 'threads'
 $Rows = foreach ($Round in 0..$Rounds) {
-  foreach ($Archive in 'small', 'large') {
-    $Order = if ($Round % 2) { 0, 1 } else { 1, 0 }
-    foreach ($i in $Order) {
-      $Package = $Packages[$i]
-      $Values = [Speed]::Launch($Package.Alias, "C:\speed\$Archive.zip -open", $Package.ToolBar, $Package.List)
-      $Row = [ordered]@{ round = $Round; archive = $Archive; package = $Package.Name }
-      for ($n = 0; $n -lt $Names.Count; $n++) { $Row[$Names[$n]] = [Math]::Round($Values[$n], 1) }
-      [pscustomobject]$Row
-    }
+  $Order = if ($Round % 2) { 0, 1 } else { 1, 0 }
+  foreach ($i in $Order) {
+    $Package = $Packages[$i]
+    $Values = [Speed]::Launch($Package.Alias, "C:\speed\$Archive.zip -open", $Package.ToolBar, $Package.List)
+    $Row = [ordered]@{ round = $Round; package = $Package.Name }
+    for ($n = 0; $n -lt $Names.Count; $n++) { $Row[$Names[$n]] = [Math]::Round($Values[$n], 1) }
+    [pscustomobject]$Row
   }
 }
 $Rows | Export-Csv (Join-Path $Out 'launches.csv') -NoTypeInformation
 $Rows | Where-Object round -eq 0 | Format-Table | Out-String | Write-Host
 
 function Median($Values) { $Sorted = @($Values | Sort-Object); ($Sorted[[Math]::Floor(($Sorted.Count - 1) / 2)] + $Sorted[[Math]::Ceiling(($Sorted.Count - 1) / 2)]) / 2 }
-$Summary = foreach ($Archive in 'small', 'large') { foreach ($Name in $Names) {
+$Summary = foreach ($Name in $Names) {
   # The first round is only there for warming up.
-  $Pick = { param($Package) @($Rows | Where-Object { $_.round -gt 0 -and $_.archive -eq $Archive -and $_.package -eq $Package } | Sort-Object round | ForEach-Object { $_.$Name }) }
+  $Pick = { param($Package) @($Rows | Where-Object { $_.round -gt 0 -and $_.package -eq $Package } | Sort-Object round | ForEach-Object { $_.$Name }) }
   $Base = & $Pick 'base'; $New = & $Pick 'new'
   $Lower = 0; for ($n = 0; $n -lt $Base.Count; $n++) { if ($New[$n] -lt $Base[$n]) { $Lower++ } }
-  [pscustomobject]@{ archive = $Archive; value = $Name; base = Median $Base; new = Median $New; change = '{0:P0}' -f ((Median $New) / (Median $Base) - 1); newLower = "$Lower/$($Base.Count)" }
-} }
+  [pscustomobject]@{ value = $Name; base = Median $Base; new = Median $New; change = '{0:P0}' -f ((Median $New) / (Median $Base) - 1); newLower = "$Lower/$($Base.Count)" }
+}
 $Summary | Format-Table | Out-String | Write-Host
 $Sizes = foreach ($Root in $BaseRoot, $NewRoot) { [Math]::Round((Get-ChildItem $Root -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 2) }
 Write-Host "Package size (MB): base $($Sizes[0]), new $($Sizes[1])"

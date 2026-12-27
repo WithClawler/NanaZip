@@ -92,6 +92,9 @@ Set-ItemProperty $Personalize SystemUsesLightTheme $Light -Type DWord
 Set-ItemProperty $Personalize EnableTransparency 1 -Type DWord
 Set-WinUserLanguageList -LanguageList $Language -Force -WarningAction SilentlyContinue
 if ($Scale -ne 100) {
+  # The small default screen does not allow the higher scales.
+  Set-DisplayResolution -Width 1920 -Height 1080 -Force
+  Start-Sleep 2
   # Steps of the display scale relative to the recommended one.
   $Step = @{ 125 = 1; 150 = 2; 200 = 4 }[$Scale]
   [void][Win]::SystemParametersInfo(0x9F, $Step, 0, 1)
