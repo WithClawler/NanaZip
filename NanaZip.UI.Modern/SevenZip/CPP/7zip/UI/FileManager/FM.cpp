@@ -36,7 +36,6 @@
 #include "StringUtils.h"
 #include "ViewSettings.h"
 
-#include "../../../../../NanaZip.UI.h"
 
 // **************** NanaZip Modification Start ****************
 #include "../Common/ZipRegistry.h"
@@ -559,8 +558,6 @@ static int WINAPI WinMain2(int nCmdShow)
   #endif
   // Maybe needs CoInitializeEx also ?
   // NCOM::CComInitializer comInitializer;
-
-  NanaZip::UI::SpecialCommandHandler();
 
   UString commandsString;
   // MessageBoxW(0, GetCommandLineW(), L"", 0);
@@ -1174,7 +1171,7 @@ void CApp::MoveSubWindows()
       UINT DpiValue = ::GetDpiForWindow(hWnd);
 
       int MainWindowToolBarScaledHeight = ::MulDiv(
-          48,
+          kMainWindowToolBarHeight,
           DpiValue,
           USER_DEFAULT_SCREEN_DPI);
 

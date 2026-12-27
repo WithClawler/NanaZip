@@ -155,6 +155,9 @@ bool CExtractDialog::OnInit()
     SetText(s);
     // LangSetWindowText(*this, IDD_EXTRACT);
     LangSetDlgItems(*this, kLangIDs, Z7_ARRAY_SIZE(kLangIDs));
+    // **************** NanaZip Modification Start ****************
+    LangSetDlgItemText(*this, IDOK, 7201); // Extract
+    // **************** NanaZip Modification End ****************
   }
   #endif
   

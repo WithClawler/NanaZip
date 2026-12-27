@@ -8,6 +8,7 @@
 
 #include <winrt/Windows.UI.Xaml.Documents.h>
 
+#include <Mile.Helpers.CppWinRT.h>
 #include <Mile.Project.Version.h>
 
 namespace winrt::NanaZip::Modern::implementation
@@ -29,12 +30,13 @@ namespace winrt::NanaZip::Modern::implementation
             ::K7ModernGetLegacyStringResource(2900));
         if (WindowTitle.empty())
         {
-            WindowTitle = L"About NanaZip";
+            WindowTitle = L"About LalaZip";
         }
         ::SetWindowTextW(this->m_WindowHandle, WindowTitle.c_str());
 
-        std::wstring Version = std::wstring(
-            "NanaZip " MILE_PROJECT_VERSION_STRING);
+        LPCWSTR ProductName = ::K7ModernGetLegacyStringResource(0);
+        std::wstring Version = ProductName ? ProductName : L"LalaZip";
+        Version.append(L" " MILE_PROJECT_VERSION_STRING);
         Version.append(
             L" (" MILE_PROJECT_DOT_VERSION_STRING L")");
 #if defined(_M_AMD64)
@@ -47,8 +49,12 @@ namespace winrt::NanaZip::Modern::implementation
             ::K7ModernGetLegacyStringResource(2901));
         if (Content.empty())
         {
-            Content = L"NanaZip is free software";
+            Content = L"LalaZip is free software";
         }
+        Content.append(L"\r\n");
+        Content.append(Mile::WinRT::GetLocalizedString(
+            L"NanaZip.Modern/AboutPage/ForkText",
+            L"It is an unofficial fork of NanaZip by M2-Team."));
         if (!this->m_ExtendedMessage.empty())
         {
             Content.append(L"\r\n\r\n");
@@ -60,7 +66,7 @@ namespace winrt::NanaZip::Modern::implementation
         this->Content().Text(Content);
     }
 
-    void AboutPage::NanaZipWebsiteButtonClick(
+    void AboutPage::OriginalProjectButtonClick(
         winrt::IInspectable const& sender,
         winrt::RoutedEventArgs const& e)
     {
@@ -70,7 +76,7 @@ namespace winrt::NanaZip::Modern::implementation
         SHELLEXECUTEINFOW ExecInfo = {};
         ExecInfo.cbSize = sizeof(SHELLEXECUTEINFOW);
         ExecInfo.lpVerb = L"open";
-        ExecInfo.lpFile = L"https://nanazip.org";
+        ExecInfo.lpFile = L"https://github.com/M2Team/NanaZip";
         ExecInfo.nShow = SW_SHOWNORMAL;
         ::ShellExecuteExW(&ExecInfo);
     }
@@ -85,7 +91,7 @@ namespace winrt::NanaZip::Modern::implementation
         SHELLEXECUTEINFOW ExecInfo = {};
         ExecInfo.cbSize = sizeof(SHELLEXECUTEINFOW);
         ExecInfo.lpVerb = L"open";
-        ExecInfo.lpFile = L"https://github.com/M2Team/NanaZip";
+        ExecInfo.lpFile = L"https://github.com/WithClawler/NanaZip";
         ExecInfo.nShow = SW_SHOWNORMAL;
         ::ShellExecuteExW(&ExecInfo);
     }

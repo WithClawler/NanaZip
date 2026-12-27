@@ -22,12 +22,36 @@
 
 using namespace NWindows;
 
-static bool GetColumnVisible(PROPID propID, bool isFsFolder)
+// **************** NanaZip Modification Start ****************
+// static bool GetColumnVisible(PROPID propID, bool isFsFolder)
+static bool GetColumnVisible(PROPID propID, bool isFsFolder, bool isArcFolder)
 {
+  // The header menu is there for showing the other properties.
+  if (isArcFolder)
+  {
+    switch (propID)
+    {
+      case kpidName:
+      case kpidPath:
+      case kpidPrefix:
+      case kpidSize:
+      case kpidPackSize:
+      case kpidMTime:
+        return true;
+    }
+    return false;
+  }
+// **************** NanaZip Modification End ****************
   if (isFsFolder)
   {
     switch (propID)
     {
+// **************** NanaZip Modification Start ****************
+      case kpidCTime:
+      case kpidComment:
+      case kpidNumSubDirs:
+      case kpidNumSubFiles:
+// **************** NanaZip Modification End ****************
       case kpidATime:
       case kpidChangeTime:
       case kpidAttrib:
@@ -46,6 +70,9 @@ static int GetColumnWidth(PROPID propID, VARTYPE /* varType */)
   switch (propID)
   {
     case kpidName: return 160;
+// **************** NanaZip Modification Start ****************
+    case kpidMTime: return 130;
+// **************** NanaZip Modification End ****************
   }
   return 100;
 }
@@ -126,6 +153,9 @@ HRESULT CPanel::InitColumns()
   _columns.Clear();
 
   bool isFsFolder = IsFSFolder() || IsAltStreamsFolder();
+// **************** NanaZip Modification Start ****************
+  bool isArcFolder = IsArcFolder();
+// **************** NanaZip Modification End ****************
 
   {
     UInt32 numProps;
@@ -151,7 +181,7 @@ HRESULT CPanel::InitColumns()
       prop.ID = propID;
       prop.Name = GetNameOfProperty(propID, name);
       prop.Order = -1;
-      prop.IsVisible = GetColumnVisible(propID, isFsFolder);
+      prop.IsVisible = GetColumnVisible(propID, isFsFolder, isArcFolder);
       prop.Width = GetColumnWidth(propID, varType);
       prop.IsRawProp = false;
       _columns.Add(prop);
@@ -190,7 +220,7 @@ HRESULT CPanel::InitColumns()
       prop.ID = propID;
       prop.Name = GetNameOfProperty(propID, name);
       prop.Order = -1;
-      prop.IsVisible = GetColumnVisible(propID, isFsFolder);
+      prop.IsVisible = GetColumnVisible(propID, isFsFolder, isArcFolder);
       prop.Width = GetColumnWidth(propID, VT_BSTR);
       prop.IsRawProp = true;
       _columns.Add(prop);
@@ -234,6 +264,30 @@ HRESULT CPanel::InitColumns()
     if (item.Order < 0)
       item.Order = order++;
   }
+
+// **************** NanaZip Modification Start ****************
+  // The name takes the space which is left as long as there is no saved layout.
+  if (!_listViewInfo.IsLoaded)
+  {
+    const UINT dpi = ::GetDpiForWindow(*this);
+    int rest = 0;
+    {
+      RECT rect;
+      if (::GetClientRect(*this, &rect))
+        rest = rect.right - ::GetSystemMetricsForDpi(SM_CXVSCROLL, dpi);
+    }
+    for (i = 0; i < _columns.Size(); i++)
+    {
+      CPropColumn &item = _columns[i];
+      item.Width = MulDiv(item.Width, dpi, USER_DEFAULT_SCREEN_DPI);
+      if (item.IsVisible && item.ID != kpidName)
+        rest -= item.Width;
+    }
+    const int nameIndex = _columns.FindItem_for_PropID(kpidName);
+    if (nameIndex >= 0 && _columns[nameIndex].Width < rest)
+      _columns[nameIndex].Width = rest;
+  }
+// **************** NanaZip Modification End ****************
 
   CPropColumns newColumns;
 

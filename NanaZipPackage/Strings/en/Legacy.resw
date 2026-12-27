@@ -1227,7 +1227,7 @@ Do you want to update it in the archive?</value>
     <value>System</value>
   </data>
   <data name="Resource7200" xml:space="preserve">
-    <value>Add</value>
+    <value>Compress</value>
   </data>
   <data name="Resource7201" xml:space="preserve">
     <value>Extract</value>

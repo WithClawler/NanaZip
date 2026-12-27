@@ -1225,7 +1225,7 @@
     <value>시스템</value>
   </data>
   <data name="Resource7200" xml:space="preserve">
-    <value>추가</value>
+    <value>압축하기</value>
   </data>
   <data name="Resource7201" xml:space="preserve">
     <value>압축 풀기</value>

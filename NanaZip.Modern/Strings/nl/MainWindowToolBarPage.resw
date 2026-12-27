@@ -117,20 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MoreButton.AutomationProperties.Name" xml:space="preserve">
+  <data name="MoreButtonText" xml:space="preserve">
     <value>Meer</value>
-    <comment>More</comment>
-  </data>
-  <data name="MoreButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Meer</value>
-    <comment>More</comment>
-  </data>
-  <data name="SponsorButton.AcquireText" xml:space="preserve">
-    <value>Sponsor NanaZip</value>
-    <comment>Sponsor NanaZip</comment>
-  </data>
-  <data name="SponsorButton.SponsoredText" xml:space="preserve">
-    <value>Waardering voor uw sponsoring</value>
-    <comment>Appreciate your sponsorship</comment>
   </data>
 </root>

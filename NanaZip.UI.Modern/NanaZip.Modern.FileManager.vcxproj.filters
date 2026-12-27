@@ -509,7 +509,6 @@
     <ClCompile Include="SevenZip\CPP\Common\DynLimBuf.cpp">
       <Filter>SevenZip\Common</Filter>
     </ClCompile>
-    <ClCompile Include="NanaZip.UI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SevenZip\CPP\7zip\UI\FileManager\MyWindowsNew.h">
@@ -1022,7 +1021,6 @@
     <ClInclude Include="SevenZip\CPP\Common\DynLimBuf.h">
       <Filter>SevenZip\Common</Filter>
     </ClInclude>
-    <ClInclude Include="NanaZip.UI.h" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="NanaZip.Modern.FileManager.manifest" />

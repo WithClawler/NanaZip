@@ -9,6 +9,12 @@
 #include "AppState.h"
 #include "Panel.h"
 
+// **************** NanaZip Modification Start ****************
+// The dark mode support of K7User extends the window frame to the end of the
+// address bar, so this height is also used there.
+const int kMainWindowToolBarHeight = 64;
+// **************** NanaZip Modification End ****************
+
 class CApp;
 
 extern CApp g_App;

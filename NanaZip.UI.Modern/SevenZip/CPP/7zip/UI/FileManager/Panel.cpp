@@ -46,6 +46,7 @@
 
 // **************** NanaZip Modification Start ****************
 #include <NanaZip.Modern.h>
+#include "../../../../../LalaZip.StatusBar.h"
 #include <Mile.Xaml.h>
 #include <winrt/Windows.UI.Xaml.Hosting.h>
 #include <winrt/Windows.UI.Xaml.Media.h>
@@ -83,6 +84,9 @@ extern DWORD g_ComCtl32Version;
 
 static const int AddressBarHeight = 36;
 static const int StatusBarHeight = 32;
+// **************** NanaZip Modification Start ****************
+static const int ListRowHeight = 26;
+// **************** NanaZip Modification End ****************
 
 void CPanel::Release()
 {
@@ -410,7 +414,10 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   */
 
   DWORD exStyle;
-  exStyle = WS_EX_CLIENTEDGE;
+// **************** NanaZip Modification Start ****************
+  // exStyle = WS_EX_CLIENTEDGE;
+  exStyle = 0;
+// **************** NanaZip Modification End ****************
 
   if (!_listView.CreateEx(exStyle, style, 0, 0, 116, 260,
       *this, (HMENU)(UINT_PTR)(_baseID + 1), g_hInstance, NULL))
@@ -428,6 +435,9 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   // extendedStyle |= _exStyle;
   //  _listView.SetExtendedListViewStyle(extendedStyle);
   SetExtendedStyle();
+// **************** NanaZip Modification Start ****************
+  UpdateRowHeight();
+// **************** NanaZip Modification End ****************
 
   _listView.Show(SW_SHOW);
   _listView.InvalidateRect(NULL, true);
@@ -529,31 +539,7 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
       }
   );
 
-  _statusBarWindow = ::CreateWindowExW(
-      WS_EX_NOREDIRECTIONBITMAP,
-      L"Mile.Xaml.ContentWindow",
-      nullptr,
-      WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
-      0,
-      0,
-      0,
-      0,
-      *this,
-      nullptr,
-      nullptr,
-      ::K7ModernCreateMainWindowStatusBarPage(*this));
-
-  {
-      winrt::DesktopWindowXamlSource XamlSource = nullptr;
-      winrt::copy_from_abi(
-          XamlSource,
-          ::GetPropW(_statusBarWindow, L"XamlWindowSource"));
-
-      XamlSource.Content().TabFocusNavigation(
-          winrt::KeyboardNavigationMode::Local);
-      XamlSource.TakeFocusRequested(
-          &::K7ModernTakeFocusRequestedHandler);
-  }
+  _statusBarWindow = LalaZip::CreateStatusBar(*this, _listView);
 
   // #ifndef UNDER_CE
   // if (g_ComCtl32Version >= MAKELONG(71, 4))
@@ -717,8 +703,36 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
 void CPanel::OnDestroy()
 {
   SaveListViewInfo();
+// **************** NanaZip Modification Start ****************
+  _listView.SetImageList(NULL, LVSIL_STATE);
+  if (_rowHeightImageList)
+  {
+    ::ImageList_Destroy(_rowHeightImageList);
+    _rowHeightImageList = NULL;
+  }
+// **************** NanaZip Modification End ****************
   CWindow2::OnDestroy();
 }
+
+// **************** NanaZip Modification Start ****************
+// The rows of the details view are as high as the highest image of the list, so
+// an empty state image is enough for getting some space between the rows.
+void CPanel::UpdateRowHeight()
+{
+  int height = 0;
+  if ((_listView.GetStyle() & LVS_TYPEMASK) == LVS_REPORT)
+    height = MulDiv(ListRowHeight, ::GetDpiForWindow(*this), USER_DEFAULT_SCREEN_DPI);
+  if (height == _rowHeight)
+    return;
+  _rowHeight = height;
+  HIMAGELIST imageList = height == 0 ? NULL :
+      ::ImageList_Create(1, height, ILC_COLOR32, 1, 0);
+  _listView.SetImageList(imageList, LVSIL_STATE);
+  if (_rowHeightImageList)
+    ::ImageList_Destroy(_rowHeightImageList);
+  _rowHeightImageList = imageList;
+}
+// **************** NanaZip Modification End ****************
 
 void CPanel::ChangeWindowSize(int xSize, int ySize)
 {
@@ -740,6 +754,9 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   // kStatusBar2Size = RECT_SIZE_Y(rect);
 
   int yListViewSize = MyMax(ySize - kHeaderSize - kStatusBarSize, 0);
+// **************** NanaZip Modification Start ****************
+  UpdateRowHeight();
+// **************** NanaZip Modification End ****************
   const int kStartXPos = 32;
   /*
   if (_headerReBar)
@@ -1026,6 +1043,9 @@ void CPanel::SetListViewMode(UInt32 index)
   // DWORD tickCount1 = GetTickCount();
   if ((oldStyle & LVS_TYPEMASK) != newStyle)
     _listView.SetStyle((oldStyle & ~LVS_TYPEMASK) | newStyle);
+// **************** NanaZip Modification Start ****************
+  UpdateRowHeight();
+// **************** NanaZip Modification End ****************
   // RefreshListCtrlSaveFocused();
   /*
   DWORD tickCount2 = GetTickCount();

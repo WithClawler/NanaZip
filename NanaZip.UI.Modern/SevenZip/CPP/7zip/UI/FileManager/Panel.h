@@ -436,6 +436,9 @@ public:
   HWND _addressBarWindow{ nullptr };
   winrt::NanaZip::Modern::AddressBar _addressBarControl{ nullptr };
   HWND _statusBarWindow{ nullptr };
+  HIMAGELIST _rowHeightImageList{ nullptr };
+  int _rowHeight{ 0 };
+  void UpdateRowHeight();
   HIMAGELIST _sysImageList{ nullptr };
 
   DWORD _exStyle;

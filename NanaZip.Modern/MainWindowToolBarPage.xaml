@@ -6,121 +6,294 @@
   xmlns:local="using:NanaZip.Modern"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   IsTextScaleFactorEnabled="False"
-  Loaded="PageLoaded"
+  SizeChanged="PageSizeChanged"
   mc:Ignorable="d">
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
-    <Grid Grid.Row="0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="auto" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="auto" />
-      </Grid.ColumnDefinitions>
-      <CommandBar
-        Grid.Column="0"
-        HorizontalAlignment="Left"
-        Background="Transparent"
-        DefaultLabelPosition="Collapsed"
-        IsDynamicOverflowEnabled="False"
-        IsOpen="False">
-        <AppBarButton
-          x:Name="AddButton"
-          Width="48"
-          AutomationProperties.Name="[Add]"
-          Click="AddButtonClick"
-          Icon="Add"
-          ToolTipService.ToolTip="[Add]" />
-        <AppBarButton
-          x:Name="ExtractButton"
-          Width="48"
-          AutomationProperties.Name="[Extract]"
-          Click="ExtractButtonClick"
-          Icon="MoveToFolder"
-          ToolTipService.ToolTip="[Extract]" />
-        <AppBarButton
-          x:Name="TestButton"
-          Width="48"
-          AutomationProperties.Name="[Test]"
-          Click="TestButtonClick"
-          Icon="Accept"
-          ToolTipService.ToolTip="[Test]" />
-        <AppBarSeparator />
-        <AppBarButton
-          x:Name="CopyButton"
-          Width="48"
-          AutomationProperties.Name="[Copy]"
-          Click="CopyButtonClick"
-          Icon="Copy"
-          ToolTipService.ToolTip="[Copy]" />
-        <AppBarButton
-          x:Name="MoveButton"
-          Width="48"
-          AutomationProperties.Name="[Move]"
-          Click="MoveButtonClick"
-          ToolTipService.ToolTip="[Move]">
-          <AppBarButton.Content>
-            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8C6;" />
-          </AppBarButton.Content>
-        </AppBarButton>
-        <AppBarButton
-          x:Name="DeleteButton"
-          Width="48"
-          AutomationProperties.Name="[Delete]"
-          Click="DeleteButtonClick"
-          Icon="Delete"
-          ToolTipService.ToolTip="[Delete]" />
-        <AppBarButton
-          x:Name="InfoButton"
-          Width="48"
-          AutomationProperties.Name="[Info]"
-          Click="InfoButtonClick"
-          ToolTipService.ToolTip="[Info]">
-          <AppBarButton.Content>
-            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE946;" />
-          </AppBarButton.Content>
-        </AppBarButton>
-        <AppBarSeparator />
-        <AppBarButton
-          x:Name="OptionsButton"
-          Width="48"
-          AutomationProperties.Name="[Options]"
-          Click="OptionsButtonClick"
-          Icon="Setting"
-          ToolTipService.ToolTip="[Options]" />
-        <AppBarButton
-          x:Name="BenchmarkButton"
-          Width="48"
-          AutomationProperties.Name="[Benchmark]"
-          Click="BenchmarkButtonClick"
-          Icon="Play"
-          ToolTipService.ToolTip="[Benchmark]" />
-        <AppBarButton
-          x:Name="AboutButton"
-          Width="48"
-          AutomationProperties.Name="[About]"
-          Click="AboutButtonClick"
-          Icon="Help"
-          ToolTipService.ToolTip="[About]" />
-        <AppBarSeparator />
-        <AppBarButton
-          x:Uid="/NanaZip.Modern/MainWindowToolBarPage/MoreButton"
-          Width="48"
-          AutomationProperties.Name="[More]"
-          Click="MoreButtonClick"
-          Icon="More"
-          ToolTipService.ToolTip="[More]" />
-      </CommandBar>
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="IconBoxBrush" Color="#F0B64A" />
+          <SolidColorBrush x:Key="IconBoxDarkBrush" Color="#C5842A" />
+          <SolidColorBrush x:Key="IconBlueBrush" Color="#62AEFF" />
+          <SolidColorBrush x:Key="IconGreenBrush" Color="#4CCB7A" />
+          <SolidColorBrush x:Key="IconVioletBrush" Color="#A48BFF" />
+          <SolidColorBrush x:Key="IconRedBrush" Color="#FF7B7B" />
+          <SolidColorBrush x:Key="IconGrayBrush" Color="#B9C0CA" />
+          <SolidColorBrush x:Key="IconMarkBrush" Color="#1C1C1C" />
+          <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#1F4468" />
+          <SolidColorBrush x:Key="PrimaryButtonBorderBrush" Color="#34689B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="IconBoxBrush" Color="#F2B136" />
+          <SolidColorBrush x:Key="IconBoxDarkBrush" Color="#C97F10" />
+          <SolidColorBrush x:Key="IconBlueBrush" Color="#1668D9" />
+          <SolidColorBrush x:Key="IconGreenBrush" Color="#12853D" />
+          <SolidColorBrush x:Key="IconVioletBrush" Color="#6C4BD8" />
+          <SolidColorBrush x:Key="IconRedBrush" Color="#D13438" />
+          <SolidColorBrush x:Key="IconGrayBrush" Color="#5C6470" />
+          <SolidColorBrush x:Key="IconMarkBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="#DCEBFD" />
+          <SolidColorBrush x:Key="PrimaryButtonBorderBrush" Color="#A9CDF6" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+          <SolidColorBrush x:Key="IconBoxBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+          <SolidColorBrush x:Key="IconBoxDarkBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+          <SolidColorBrush x:Key="IconBlueBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="IconGreenBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="IconVioletBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+          <SolidColorBrush x:Key="IconRedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+          <SolidColorBrush x:Key="IconGrayBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+          <SolidColorBrush x:Key="IconMarkBrush" Color="{ThemeResource SystemColorWindowColor}" />
+          <SolidColorBrush x:Key="PrimaryButtonBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+          <SolidColorBrush x:Key="PrimaryButtonBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <Style x:Key="ToolBarButtonStyle" TargetType="Button">
+        <Setter Property="Height" Value="54" />
+        <Setter Property="MinWidth" Value="56" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Grid
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="6">
+                <Border
+                  x:Name="Overlay"
+                  Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                  CornerRadius="6"
+                  Opacity="0" />
+                <ContentPresenter
+                  x:Name="Presenter"
+                  Padding="{TemplateBinding Padding}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Content}" />
+                <VisualStateManager.VisualStateGroups>
+                  <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                      <VisualState.Setters>
+                        <Setter Target="Overlay.Opacity" Value="1" />
+                      </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                      <VisualState.Setters>
+                        <Setter Target="Overlay.Opacity" Value="1" />
+                        <Setter Target="Presenter.Opacity" Value="0.7" />
+                      </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                      <VisualState.Setters>
+                        <Setter Target="Presenter.Opacity" Value="0.4" />
+                      </VisualState.Setters>
+                    </VisualState>
+                  </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style
+        x:Key="PrimaryToolBarButtonStyle"
+        BasedOn="{StaticResource ToolBarButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource PrimaryButtonBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource PrimaryButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,0" />
+      </Style>
+      <Style x:Key="ToolBarIconStyle" TargetType="Grid">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+      </Style>
+      <Style x:Key="ToolBarLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </Page.Resources>
+  <Grid
+    Height="64"
+    Padding="8,0"
+    VerticalAlignment="Top">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <StackPanel
+      x:Name="MainCommands"
+      Grid.Column="0"
+      Orientation="Horizontal"
+      Spacing="4">
       <Button
-        x:Name="SponsorButton"
-        Grid.Column="2"
-        Margin="0,0,6,0"
-        VerticalAlignment="Center"
-        Background="Transparent"
-        Click="SponsorButtonClick"
-        Content="[Sponsor NanaZip]" />
-    </Grid>
+        x:Name="ExtractButton"
+        Click="ExtractButtonClick"
+        Style="{StaticResource PrimaryToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M3.5,12.5 L0.8,8.6 H7.4 L9.6,12.5 Z M20.5,12.5 L23.2,8.6 H16.6 L14.4,12.5 Z"
+              Fill="{ThemeResource IconBoxDarkBrush}" />
+            <Path
+              Data="M3.5,12.5 H20.5 V20 A1.8,1.8 0 0 1 18.7,21.8 H5.3 A1.8,1.8 0 0 1 3.5,20 Z"
+              Fill="{ThemeResource IconBoxBrush}" />
+            <Path
+              Data="M12,1.2 L17.4,7.4 H13.9 V17 H10.1 V7.4 H6.6 Z"
+              Fill="{ThemeResource IconBlueBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="ExtractLabel"
+            FontWeight="SemiBold"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Button
+        x:Name="AddButton"
+        Click="AddButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M3.5,12.5 L5.6,9 H18.4 L20.5,12.5 Z"
+              Fill="{ThemeResource IconBoxDarkBrush}" />
+            <Path
+              Data="M3.5,12.5 H20.5 V20 A1.8,1.8 0 0 1 18.7,21.8 H5.3 A1.8,1.8 0 0 1 3.5,20 Z"
+              Fill="{ThemeResource IconBoxBrush}" />
+            <Path
+              Data="M12,17.6 L17.4,11.4 H13.9 V1.8 H10.1 V11.4 H6.6 Z"
+              Fill="{ThemeResource IconGreenBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="AddLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Button
+        x:Name="TestButton"
+        Click="TestButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M12,1.6 L20.4,4.6 V11.2 C20.4,16.6 17,20.7 12,22.6 C7,20.7 3.6,16.6 3.6,11.2 V4.6 Z"
+              Fill="{ThemeResource IconVioletBrush}" />
+            <Path
+              Data="M10.6,16.4 L6.7,12.5 L8.4,10.8 L10.6,13 L15.7,7.9 L17.4,9.6 Z"
+              Fill="{ThemeResource IconMarkBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="TestLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Rectangle
+        Width="1"
+        Height="32"
+        Margin="4,0"
+        Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+      <Button
+        x:Name="CopyButton"
+        Click="CopyButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M4.6,2 H13 A1.6,1.6 0 0 1 14.6,3.6 V5 H9.4 A2.6,2.6 0 0 0 6.8,7.6 V17 H4.6 A1.6,1.6 0 0 1 3,15.4 V3.6 A1.6,1.6 0 0 1 4.6,2 Z"
+              Fill="{ThemeResource IconGrayBrush}" />
+            <Path
+              Data="M10,6.6 H19.4 A1.6,1.6 0 0 1 21,8.2 V20.4 A1.6,1.6 0 0 1 19.4,22 H10 A1.6,1.6 0 0 1 8.4,20.4 V8.2 A1.6,1.6 0 0 1 10,6.6 Z"
+              Fill="{ThemeResource IconBlueBrush}" />
+            <Path
+              Data="M11.2,10.4 H18.2 V12 H11.2 Z M11.2,13.6 H18.2 V15.2 H11.2 Z M11.2,16.8 H15.8 V18.4 H11.2 Z"
+              Fill="{ThemeResource IconMarkBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="CopyLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Button
+        x:Name="MoveButton"
+        Click="MoveButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M1.6,5.2 A1.6,1.6 0 0 1 3.2,3.6 H8.6 L11,6.2 H18.8 A1.6,1.6 0 0 1 20.4,7.8 V10 H1.6 Z"
+              Fill="{ThemeResource IconBoxDarkBrush}" />
+            <Path
+              Data="M1.6,8.6 H20.4 V18.8 A1.6,1.6 0 0 1 18.8,20.4 H3.2 A1.6,1.6 0 0 1 1.6,18.8 Z"
+              Fill="{ThemeResource IconBoxBrush}" />
+            <Path
+              Data="M23.4,14.5 L17.4,19.9 V16.4 H8.6 V12.6 H17.4 V9.1 Z"
+              Fill="{ThemeResource IconBlueBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="MoveLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Button
+        x:Name="DeleteButton"
+        Click="DeleteButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M8.8,1.8 H15.2 V3.6 H21 V6 H3 V3.6 H8.8 Z M4.6,7.4 H19.4 L18.3,20.6 A1.6,1.6 0 0 1 16.7,22.1 H7.3 A1.6,1.6 0 0 1 5.7,20.6 Z"
+              Fill="{ThemeResource IconRedBrush}" />
+            <Path
+              Data="M8.6,10.4 H10.3 V18.8 H8.6 Z M13.7,10.4 H15.4 V18.8 H13.7 Z"
+              Fill="{ThemeResource IconMarkBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="DeleteLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <StackPanel
+      x:Name="OtherCommands"
+      Grid.Column="2"
+      Orientation="Horizontal"
+      Spacing="4">
+      <Button
+        x:Name="OptionsButton"
+        Click="OptionsButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M10.01,4.25 L10.34,1.53 L13.66,1.53 L13.99,4.25 L16.07,5.11 L18.23,3.42 L20.58,5.77 L18.89,7.93 L19.75,10.01 L22.47,10.34 L22.47,13.66 L19.75,13.99 L18.89,16.07 L20.58,18.23 L18.23,20.58 L16.07,18.89 L13.99,19.75 L13.66,22.47 L10.34,22.47 L10.01,19.75 L7.93,18.89 L5.77,20.58 L3.42,18.23 L5.11,16.07 L4.25,13.99 L1.53,13.66 L1.53,10.34 L4.25,10.01 L5.11,7.93 L3.42,5.77 L5.77,3.42 L7.93,5.11 Z M8.60,12.00 A3.4,3.4 0 1 0 15.40,12.00 A3.4,3.4 0 1 0 8.60,12.00 Z"
+              Fill="{ThemeResource IconGrayBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="OptionsLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+      <Button
+        x:Name="MoreButton"
+        Click="MoreButtonClick"
+        Style="{StaticResource ToolBarButtonStyle}">
+        <StackPanel Spacing="4">
+          <Grid Style="{StaticResource ToolBarIconStyle}">
+            <Path
+              Data="M2.6999999999999997,12 A1.9,1.9 0 1 0 6.5,12 A1.9,1.9 0 1 0 2.6999999999999997,12 Z M10.1,12 A1.9,1.9 0 1 0 13.9,12 A1.9,1.9 0 1 0 10.1,12 Z M17.5,12 A1.9,1.9 0 1 0 21.299999999999997,12 A1.9,1.9 0 1 0 17.5,12 Z"
+              Fill="{ThemeResource IconGrayBrush}" />
+          </Grid>
+          <TextBlock
+            x:Name="MoreLabel"
+            Style="{StaticResource ToolBarLabelStyle}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
   </Grid>
 </Page>

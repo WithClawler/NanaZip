@@ -143,7 +143,10 @@ void CFmSettings::Load()
 {
   ShowDots = false;
   ShowRealFileIcons = false;
-  FullRow = false;
+// **************** NanaZip Modification Start ****************
+  // FullRow = false;
+  FullRow = true;
+// **************** NanaZip Modification End ****************
   ShowGrid = false;
   SingleClick = false;
   AlternativeSelection = false;

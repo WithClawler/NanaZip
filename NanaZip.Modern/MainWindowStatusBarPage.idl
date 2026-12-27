@@ -1,8 +1,0 @@
-﻿namespace NanaZip.Modern
-{
-    [default_interface]
-    runtimeclass MainWindowStatusBarPage : Windows.UI.Xaml.Controls.Page
-    {
-        MainWindowStatusBarPage();
-    }
-}

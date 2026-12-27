@@ -18,6 +18,8 @@
 #include "FormatUtils.h"
 // **************** NanaZip Modification Start ****************
 #include <NanaZip.Modern.h>
+#include "../../../../../LalaZip.StatusBar.h"
+#include <Shlwapi.h>
 // **************** NanaZip Modification End ****************
 
 using namespace NWindows;
@@ -817,47 +819,37 @@ void CPanel::Refresh_StatusBar()
     UInt64 totalSize = 0;
     FOR_VECTOR (i, indices)
       totalSize += GetItemSize(indices[i]);
-    ConvertSizeToString(totalSize, selectSizeString);
+    // **************** NanaZip Modification Start ****************
+    // ConvertSizeToString(totalSize, selectSizeString);
+    ::StrFormatByteSizeW(totalSize, selectSizeString, ARRAY_SIZE(selectSizeString));
+    // **************** NanaZip Modification End ****************
     // }
   }
   // _statusBar.SetText(1, selectSizeString);
 
-  int focusedItem = _listView.GetFocusedItem();
-  wchar_t sizeString[32];
-  sizeString[0] = 0;
-  wchar_t dateString[32];
-  dateString[0] = 0;
-  if (focusedItem >= 0 && _listView.GetSelectedCount() > 0)
+  // **************** NanaZip Modification Start ****************
+  // Only a single item has a date which is worth to be shown.
+  std::wstring dateString;
+  if (indices.Size() == 1)
   {
-    int realIndex = GetRealItemIndex(focusedItem);
-    if (realIndex != kParentIndex)
+    NCOM::CPropVariant prop;
+    if (_folder->GetProperty(indices[0], kpidMTime, &prop) == S_OK)
     {
-      ConvertSizeToString(GetItemSize(realIndex), sizeString);
-      NCOM::CPropVariant prop;
-      if (_folder->GetProperty(realIndex, kpidMTime, &prop) == S_OK)
-      {
-        char dateString2[32];
-        dateString2[0] = 0;
-        ConvertPropertyToShortString2(dateString2, prop, kpidMTime);
-        for (unsigned i = 0;; i++)
-        {
-          char c = dateString2[i];
-          dateString[i] = (Byte)c;
-          if (c == 0)
-            break;
-        }
-      }
+      char s[64];
+      s[0] = 0;
+      ConvertPropertyToShortString2(s, prop, kpidMTime);
+      dateString.assign(s, s + strlen(s));
     }
   }
-  // _statusBar.SetText(2, sizeString);
-  // _statusBar.SetText(3, dateString);
-  // **************** NanaZip Modification Start ****************
-  ::K7ModernUpdateMainWindowStatusBarStatus(
+
+  UString selected = MyFormatNew(g_App.LangString_N_SELECTED_ITEMS, temp);
+  LalaZip::UpdateStatusBar(
       _statusBarWindow,
-      MyFormatNew(g_App.LangString_N_SELECTED_ITEMS, temp).Ptr(),
-      selectSizeString,
-      sizeString,
-      dateString);
+      {
+          std::wstring(selected.Ptr(), selected.Len()),
+          selectSizeString,
+          dateString
+      });
   // **************** NanaZip Modification End ****************
 
   // _statusBar.SetText(4, nameString);

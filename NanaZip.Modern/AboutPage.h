@@ -22,7 +22,7 @@ namespace winrt::NanaZip::Modern::implementation
 
         void InitializeComponent();
 
-        void NanaZipWebsiteButtonClick(
+        void OriginalProjectButtonClick(
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 

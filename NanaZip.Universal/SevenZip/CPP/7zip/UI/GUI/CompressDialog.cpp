@@ -436,6 +436,9 @@ bool CCompressDialog::OnInit()
   #ifdef Z7_LANG
   LangSetWindowText(*this, IDD_COMPRESS);
   LangSetDlgItems(*this, kLangIDs, Z7_ARRAY_SIZE(kLangIDs));
+  // **************** NanaZip Modification Start ****************
+  LangSetDlgItemText(*this, IDOK, 7200); // Compress
+  // **************** NanaZip Modification End ****************
   // LangSetDlgItemText(*this, IDB_COMPRESS_OPTIONS, IDS_OPTIONS); // IDG_COMPRESS_OPTIONS
   #endif
 

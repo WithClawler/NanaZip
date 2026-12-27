@@ -117,32 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="BuySponsorEditionButton.AutomationProperties.Name" xml:space="preserve">
-    <value>NanaZip Sponsor Edition kaufen</value>
-    <comment>Buy NanaZip Sponsor Edition</comment>
-  </data>
-  <data name="BuySponsorEditionButtonTextBlock.Text" xml:space="preserve">
-    <value>NanaZip Sponsor Edition kaufen</value>
-    <comment>Buy NanaZip Sponsor Edition</comment>
-  </data>
-  <data name="ContributeButton.AutomationProperties.Name" xml:space="preserve">
-    <value>NanaZip-Mitwirkender werden</value>
-    <comment>Become a contributor of NanaZip</comment>
-  </data>
-  <data name="ContributeButtonTextBlock.Text" xml:space="preserve">
-    <value>NanaZip-Mitwirkender werden</value>
-    <comment>Become a contributor of NanaZip</comment>
-  </data>
-  <data name="GridTitleTextBlock.Text" xml:space="preserve">
-    <value>NanaZip unterstützen</value>
-    <comment>Sponsor NanaZip</comment>
-  </data>
-  <data name="SponsorEditionPolicyButton.AutomationProperties.Name" xml:space="preserve">
-    <value>Sponsor Edition Informationen</value>
-    <comment>Sponsor Edition Policy</comment>
-  </data>
-  <data name="SponsorEditionPolicyButtonTextBlock.Text" xml:space="preserve">
-    <value>Sponsor Edition Informationen</value>
-    <comment>Sponsor Edition Policy</comment>
+  <data name="MoreButtonText" xml:space="preserve">
+    <value>더 보기</value>
   </data>
 </root>

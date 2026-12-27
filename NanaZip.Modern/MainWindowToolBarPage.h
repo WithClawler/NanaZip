@@ -4,16 +4,13 @@
 
 #include <Windows.h>
 
-#include <winrt/Windows.System.h>
-#include <winrt/Windows.Services.Store.h>
-
 namespace winrt
 {
     using Windows::Foundation::IInspectable;
-    using Windows::Services::Store::StoreContext;
-    using Windows::System::DispatcherQueue;
     using Windows::UI::Xaml::RoutedEventArgs;
+    using Windows::UI::Xaml::SizeChangedEventArgs;
 }
+
 namespace winrt::NanaZip::Modern::implementation
 {
     struct MainWindowToolBarPage : MainWindowToolBarPageT<MainWindowToolBarPage>
@@ -26,15 +23,15 @@ namespace winrt::NanaZip::Modern::implementation
 
         void InitializeComponent();
 
-        void PageLoaded(
+        void PageSizeChanged(
+            winrt::IInspectable const& sender,
+            winrt::SizeChangedEventArgs const& e);
+
+        void ExtractButtonClick(
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 
         void AddButtonClick(
-            winrt::IInspectable const& sender,
-            winrt::RoutedEventArgs const& e);
-
-        void ExtractButtonClick(
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 
@@ -54,19 +51,7 @@ namespace winrt::NanaZip::Modern::implementation
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 
-        void InfoButtonClick(
-            winrt::IInspectable const& sender,
-            winrt::RoutedEventArgs const& e);
-
         void OptionsButtonClick(
-            winrt::IInspectable const& sender,
-            winrt::RoutedEventArgs const& e);
-
-        void BenchmarkButtonClick(
-            winrt::IInspectable const& sender,
-            winrt::RoutedEventArgs const& e);
-
-        void AboutButtonClick(
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 
@@ -74,20 +59,18 @@ namespace winrt::NanaZip::Modern::implementation
             winrt::IInspectable const& sender,
             winrt::RoutedEventArgs const& e);
 
-        void SponsorButtonClick(
-            winrt::IInspectable const& sender,
-            winrt::RoutedEventArgs const& e);
-
     private:
 
         HWND m_WindowHandle;
         HMENU m_MoreMenu;
-        winrt::DispatcherQueue m_DispatcherQueue = nullptr;
-        winrt::StoreContext m_StoreContext = nullptr;
+        bool m_LabelsVisible = true;
+        double m_LabeledWidth = 0;
 
-        bool CheckSponsorEditionLicense();
+        void SetLabelsVisible(
+            _In_ bool Visible);
 
-        void RefreshSponsorButtonContent();
+        void PostCommand(
+            _In_ UINT CommandId);
     };
 }
 
