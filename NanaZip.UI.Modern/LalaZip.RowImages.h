@@ -27,9 +27,12 @@ namespace LalaZip
 
         RowImages() = default;
 
+        // The space is what is added to the width of the icons, mostly between
+        // the icon and the name.
         RowImages(
             _In_ HIMAGELIST SystemImages,
-            _In_ int RowHeight);
+            _In_ int RowHeight,
+            _In_ int Space);
 
         ~RowImages();
 
@@ -60,6 +63,7 @@ namespace LalaZip
         HIMAGELIST m_Handle = nullptr;
         int m_Width = 0;
         int m_Height = 0;
+        int m_IconLeft = 0;
         std::unordered_map<int, int> m_Indexes;
         std::vector<int> m_SystemIndexes;
     };

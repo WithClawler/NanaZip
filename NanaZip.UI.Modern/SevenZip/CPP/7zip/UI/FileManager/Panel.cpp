@@ -86,6 +86,7 @@ static const int AddressBarHeight = 36;
 static const int StatusBarHeight = 32;
 // **************** NanaZip Modification Start ****************
 static const int ListRowHeight = 26;
+static const int ListIconSpace = 6;
 // **************** NanaZip Modification End ****************
 
 void CPanel::Release()
@@ -716,14 +717,16 @@ void CPanel::OnDestroy()
 // **************** NanaZip Modification Start ****************
 void CPanel::UpdateRowHeight()
 {
+  const UINT dpi = ::GetDpiForWindow(*this);
   int height = 0;
   if ((_listView.GetStyle() & LVS_TYPEMASK) == LVS_REPORT)
-    height = MulDiv(ListRowHeight, ::GetDpiForWindow(*this), USER_DEFAULT_SCREEN_DPI);
+    height = MulDiv(ListRowHeight, dpi, USER_DEFAULT_SCREEN_DPI);
   if (height == _rowHeight)
     return;
   _rowHeight = height;
 
-  LalaZip::RowImages images(_sysImageList, height);
+  LalaZip::RowImages images(_sysImageList, height,
+      MulDiv(ListIconSpace, dpi, USER_DEFAULT_SCREEN_DPI));
   const int numItems = _listView.GetItemCount();
   for (int i = 0; i < numItems; i++)
   {

@@ -8,20 +8,25 @@
 
 #include "LalaZip.RowImages.h"
 
+#include <algorithm>
 #include <utility>
 
 LalaZip::RowImages::RowImages(
     _In_ HIMAGELIST SystemImages,
-    _In_ int RowHeight) :
+    _In_ int RowHeight,
+    _In_ int Space) :
     m_SystemImages(SystemImages)
 {
+    int IconWidth = 0;
     int IconHeight = 0;
-    if (!::ImageList_GetIconSize(SystemImages, &this->m_Width, &IconHeight) ||
+    if (!::ImageList_GetIconSize(SystemImages, &IconWidth, &IconHeight) ||
         RowHeight <= IconHeight)
     {
         return;
     }
+    this->m_Width = IconWidth + Space;
     this->m_Height = RowHeight;
+    this->m_IconLeft = Space / 3;
     this->m_Handle = ::ImageList_Create(
         this->m_Width,
         this->m_Height,
@@ -45,6 +50,7 @@ void LalaZip::RowImages::Swap(
     std::swap(this->m_Handle, Other.m_Handle);
     std::swap(this->m_Width, Other.m_Width);
     std::swap(this->m_Height, Other.m_Height);
+    std::swap(this->m_IconLeft, Other.m_IconLeft);
     std::swap(this->m_Indexes, Other.m_Indexes);
     std::swap(this->m_SystemIndexes, Other.m_SystemIndexes);
 }
@@ -124,20 +130,20 @@ int LalaZip::RowImages::Copy(
         if (BitmapHandle &&
             IconInformation.hbmColor &&
             ::GetObjectW(IconInformation.hbmColor, sizeof(BITMAP), &Icon) &&
-            Icon.bmWidth == this->m_Width &&
+            this->m_IconLeft + Icon.bmWidth <= this->m_Width &&
             Icon.bmHeight <= this->m_Height)
         {
             std::size_t Count =
                 static_cast<std::size_t>(Icon.bmWidth) * Icon.bmHeight;
-            UINT32* Pixels =
-                Bits + (this->m_Height - Icon.bmHeight) / 2 * this->m_Width;
+            std::vector<UINT32> Pixels(Count);
+            Header.biWidth = Icon.bmWidth;
             Header.biHeight = -Icon.bmHeight;
             ::GetDIBits(
                 DeviceContext,
                 IconInformation.hbmColor,
                 0,
                 Icon.bmHeight,
-                Pixels,
+                Pixels.data(),
                 &BitmapInformation,
                 DIB_RGB_COLORS);
 
@@ -164,6 +170,15 @@ int LalaZip::RowImages::Copy(
                         ? 0
                         : (Pixels[i] | 0xFF000000);
                 }
+            }
+
+            int IconTop = (this->m_Height - Icon.bmHeight) / 2;
+            for (int y = 0; y < Icon.bmHeight; ++y)
+            {
+                std::copy_n(
+                    Pixels.data() + y * Icon.bmWidth,
+                    Icon.bmWidth,
+                    Bits + (IconTop + y) * this->m_Width + this->m_IconLeft);
             }
 
             Result = ::ImageList_Add(this->m_Handle, BitmapHandle, nullptr);
