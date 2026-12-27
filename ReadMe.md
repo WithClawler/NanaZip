@@ -15,6 +15,13 @@ supported by the NanaZip or the 7-Zip project.
 - A simpler list with more space between the rows.
 - A lighter start without the Microsoft Store query for the sponsor edition.
 
+## Installing
+
+The `LalaZip` workflow makes an installer for x64, `LalaZip-x64`. Extract it and
+run `Install.cmd`. It is signed with a certificate made for that build, so
+Windows asks for administrator rights once per build to trust it. NanaZip can
+stay installed next to it.
+
 ## Building
 
 - `BuildAllTargets.cmd` builds everything, the same way as NanaZip does.
