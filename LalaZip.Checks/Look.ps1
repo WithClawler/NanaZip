@@ -157,6 +157,14 @@ $Dialog = Wait-Until { Get-Process NanaZip.Universal.Windows -ErrorAction Silent
 Start-Sleep 1
 if ($Dialog) { Save-Window '8-compress' $Dialog.MainWindowHandle }
 
+# The other views use the images of the system, the details have their own ones.
+Open-Window "`"$Folder\sample.zip`" -open"
+foreach ($View in @(700, 'large-icons'), @(702, 'list'), @(703, 'details')) {
+  [void][Win]::PostMessage($script:Main, 0x111, [IntPtr]$View[0], [IntPtr]::Zero)
+  Start-Sleep 1
+  Save-Window "view-$($View[1])" $script:Main
+}
+
 Open-Window $Folder
 [void][Win]::PostMessage($script:Main, 0x111, [IntPtr]961, [IntPtr]::Zero)
 Start-Sleep 2
