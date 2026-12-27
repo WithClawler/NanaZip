@@ -1197,11 +1197,19 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
       case kExtractHereSmart:
       case kExtractTo:
       {
+        bool openFolder = false;
+        if (cmdID != kExtract)
+        {
+          NExtract::CInfo extractInfo;
+          extractInfo.Load();
+          openFolder = extractInfo.OpenFolder.Val;
+        }
         ExtractArchives(_fileNames, cmi.Folder,
             (cmdID == kExtract), // showDialog
             (cmdID == kExtractTo) && _elimDup.Val, // elimDup
             _writeZone,
-            (cmdID == kExtractHereSmart)
+            (cmdID == kExtractHereSmart),
+            openFolder
             );
         break;
       }

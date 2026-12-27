@@ -462,6 +462,14 @@ namespace NanaZip::ShellExtension
                     Folder += SpecFolder;
                 }
 
+                bool OpenFolder = false;
+                if (this->m_CommandID != CommandID::Extract)
+                {
+                    NExtract::CInfo ExtractInfo;
+                    ExtractInfo.Load();
+                    OpenFolder = ExtractInfo.OpenFolder.Val;
+                }
+
                 ExtractArchives(
                     FileNames,
                     Folder.c_str(),
@@ -469,7 +477,8 @@ namespace NanaZip::ShellExtension
                     ((this->m_CommandID == CommandID::ExtractTo)
                     && this->m_ElimDup.Val),
                     this->m_WriteZone,
-                    (this->m_CommandID == CommandID::ExtractHereSmart));
+                    (this->m_CommandID == CommandID::ExtractHereSmart),
+                    OpenFolder);
 
                 break;
             }
