@@ -947,7 +947,7 @@ namespace NanaZip::ShellExtension
                 return E_NOTIMPL;
             }
 
-            return ::SHStrDupW(L"NanaZip Preview", ppszName);
+            return ::SHStrDupW(LangProductName(), ppszName);
         }
 
         HRESULT STDMETHODCALLTYPE GetIcon(
@@ -1072,7 +1072,7 @@ namespace NanaZip::ShellExtension
 #pragma endregion
     };
 
-    struct DECLSPEC_UUID("469D94E9-6AF4-4395-B396-99B1308F8CE5")
+    struct DECLSPEC_UUID("B8A7F3C2-51D4-4E8B-9C36-7A2F0E6D41B9")
         ClassFactory : public winrt::implements<
         ClassFactory, IClassFactory>
     {

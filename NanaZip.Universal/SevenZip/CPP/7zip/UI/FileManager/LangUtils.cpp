@@ -146,6 +146,14 @@ void LangSetWindowText(HWND window, UInt32 langID)
     MySetWindowText(window, s);
 }
 
+// **************** NanaZip Modification Start ****************
+const wchar_t *LangProductName()
+{
+  const wchar_t *s = g_Lang.Get(0);
+  return s ? s : L"LalaZip";
+}
+// **************** NanaZip Modification End ****************
+
 UString LangString(UInt32 langID)
 {
   const wchar_t *s = g_Lang.Get(langID);

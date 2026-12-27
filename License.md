@@ -12,6 +12,10 @@ The NanaZip project logo and file association icon (located in the `Assets`
 folder) was designed by Shomnipotence and authorized for use by the NanaZip
 project. It is distributed under the CC BY-ND 4.0 License.
 
+LalaZip is an unofficial fork of NanaZip. The changes made for LalaZip and the
+LalaZip icons (located in the `Assets/LalaZip` folder) are distributed under the
+MIT License. LalaZip does not use the NanaZip project logo.
+
 The source code from 7-Zip or other 7-Zip derivatives (these contents are only 
 in the `NanaZip.Core\SevenZip`, `NanaZip.Core\Extensions\ZSCodecs`,
 `NanaZip.Universal\SevenZip`, `NanaZip.UI.Classic\SevenZip`,

@@ -3,6 +3,7 @@
 #ifndef ZIP7_INC_COMPRESS_DIALOG_H
 #define ZIP7_INC_COMPRESS_DIALOG_H
 
+#include "../FileManager/LangUtils.h"
 #include "../../../Common/Wildcard.h"
 
 #include "../../../Windows/Control/ComboBox.h"
@@ -368,7 +369,7 @@ public:
   {
     // **************** NanaZip Modification Start ****************
     //MessageBoxW(*this, message, L"7-Zip", MB_ICONERROR);
-    MessageBoxW(*this, message, L"NanaZip", MB_ICONERROR);
+    MessageBoxW(*this, message, LangProductName(), MB_ICONERROR);
     // **************** NanaZip Modification End ****************
   }
 

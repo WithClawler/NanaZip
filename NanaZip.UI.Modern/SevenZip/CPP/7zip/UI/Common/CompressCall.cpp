@@ -2,6 +2,8 @@
 
 #include "StdAfx.h"
 
+#include "../FileManager/LangUtils.h"
+
 #include <wchar.h>
 
 #include "../../../Common/IntToString.h"
@@ -57,7 +59,7 @@ UString GetQuotedString(const UString &s)
 
 static void ErrorMessage(LPCWSTR message)
 {
-  MessageBoxW(g_HWND, message, L"NanaZip", MB_ICONERROR | MB_OK);
+  MessageBoxW(g_HWND, message, LangProductName(), MB_ICONERROR | MB_OK);
 }
 
 static void ErrorMessageHRESULT(HRESULT res, LPCWSTR s = NULL)

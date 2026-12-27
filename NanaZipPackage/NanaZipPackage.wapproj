@@ -26,9 +26,14 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Image Assets -->
-    <Content Include="..\Assets\PreviewPackageAssets\**\*">
+    <Content Include="..\Assets\LalaZip\Package\**\*">
       <DeploymentContent>true</DeploymentContent>
       <Link>Assets\%(RecursiveDir)%(FileName)%(Extension)</Link>
+    </Content>
+    <!-- License -->
+    <Content Include="..\License.md">
+      <DeploymentContent>true</DeploymentContent>
+      <Link>License.md</Link>
     </Content>
     <!-- Internationalization Support -->
     <PRIResource Include="Strings\**\*">

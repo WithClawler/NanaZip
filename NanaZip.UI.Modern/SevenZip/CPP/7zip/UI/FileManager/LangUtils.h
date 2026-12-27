@@ -25,6 +25,10 @@ void LangSetDlgItems_Colon(HWND dialog, const UInt32 *ids, unsigned numItems);
 void LangSetWindowText(HWND window, UInt32 langID);
 
 UString LangString(UInt32 langID);
+// **************** NanaZip Modification Start ****************
+// The product name in the display language.
+const wchar_t *LangProductName();
+// **************** NanaZip Modification End ****************
 void AddLangString(UString &s, UInt32 langID);
 void LangString(UInt32 langID, UString &dest);
 void LangString_OnlyFromLangFile(UInt32 langID, UString &dest);

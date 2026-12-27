@@ -886,7 +886,7 @@ STDMETHODIMP CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
     CMenu menu;
     menu.Attach(hMenu);
     menuDestroyer.Disable();
-    MyAddSubMenu(_commandMap, kMainVerb, menu, indexMenu++, currentCommandID++, (UString)"NanaZip",
+    MyAddSubMenu(_commandMap, kMainVerb, menu, indexMenu++, currentCommandID++, LangProductName(),
         popupMenu, // popupMenu.Detach(),
         bitmap);
   }
@@ -1277,7 +1277,7 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
   }
   catch(...)
   {
-    ::MessageBoxW(0, L"Error", L"NanaZip", MB_ICONERROR);
+    ::MessageBoxW(0, L"Error", LangProductName(), MB_ICONERROR);
   }
   return S_OK;
 }
