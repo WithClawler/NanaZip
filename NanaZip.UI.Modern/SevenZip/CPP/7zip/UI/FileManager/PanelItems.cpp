@@ -284,7 +284,7 @@ HRESULT CPanel::InitColumns()
         rest -= item.Width;
     }
     const int nameIndex = _columns.FindItem_for_PropID(kpidName);
-    if (nameIndex >= 0 && _columns[nameIndex].Width < rest)
+    if (nameIndex >= 0 && (int)_columns[nameIndex].Width < rest)
       _columns[nameIndex].Width = rest;
   }
 // **************** NanaZip Modification End ****************
