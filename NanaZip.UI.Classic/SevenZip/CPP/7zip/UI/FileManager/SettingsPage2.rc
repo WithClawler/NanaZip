@@ -1,4 +1,7 @@
 // #define g1xs 60
+// **************** NanaZip Modification Start ****************
+#include "../GUI/ExtractDialogRes.h"
+// **************** NanaZip Modification End ****************
 
 CAPTION "Settings"
 BEGIN 
@@ -14,7 +17,8 @@ BEGIN
   CONTROL  "Use &large memory pages", IDX_SETTINGS_LARGE_PAGES,        MY_CHECKBOX, m, 122, xc, 10
 
   // **************** NanaZip Modification Start ****************
-  CONTROL  "&Close window after extracting", IDX_SETTINGS_CLOSE_AFTER_EXTRACT, MY_CHECKBOX, m, 144, xc, 10
+  CONTROL  "Open folder after extracting", IDX_EXTRACT_OPEN_FOLDER,    MY_CHECKBOX, m, 144, xc, 10
+  CONTROL  "&Close window after extracting", IDX_SETTINGS_CLOSE_AFTER_EXTRACT, MY_CHECKBOX, m, 158, xc, 10
   // **************** NanaZip Modification End ****************
 
   // LTEXT     "Memory usage for Compressing:", IDT_COMPRESS_MEMORY, m, 140, xc, 8

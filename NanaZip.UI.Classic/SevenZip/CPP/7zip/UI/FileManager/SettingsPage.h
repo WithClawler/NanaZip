@@ -11,6 +11,9 @@ class CSettingsPage: public NWindows::NControl::CPropertyPage
 {
   bool _wasChanged;
   bool _largePages_wasChanged;
+  // **************** NanaZip Modification Start ****************
+  bool m_OpenFolderChanged;
+  // **************** NanaZip Modification End ****************
   /*
   bool _wasChanged_MemLimit;
   NWindows::NControl::CComboBox _memCombo;

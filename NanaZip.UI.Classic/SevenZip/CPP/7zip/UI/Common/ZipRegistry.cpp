@@ -139,6 +139,16 @@ void Save_ShowPassword(bool showPassword)
   key.SetValue(kShowPassword, showPassword);
 }
 
+// **************** NanaZip Modification Start ****************
+void SaveOpenFolder(bool openFolder)
+{
+    CS_LOCK
+    CKey key;
+    CreateMainKey(key, kKeyName);
+    key.SetValue(kOpenFolderAfterExtract, openFolder);
+}
+// **************** NanaZip Modification End ****************
+
 void CInfo::Load()
 {
   PathMode = NPathMode::kCurPaths;

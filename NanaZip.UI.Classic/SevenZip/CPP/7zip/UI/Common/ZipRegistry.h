@@ -46,6 +46,9 @@ namespace NExtract
   
   void Save_ShowPassword(bool showPassword);
   bool Read_ShowPassword();
+  // **************** NanaZip Modification Start ****************
+  void SaveOpenFolder(bool openFolder);
+  // **************** NanaZip Modification End ****************
 }
 
 namespace NCompression
