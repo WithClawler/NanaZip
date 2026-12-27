@@ -40,6 +40,20 @@ using namespace NWindows;
   while (v >= 10) { temp[i++] = (unsigned char)('0' + (unsigned)(v % 10)); v /= 10; } \
   *s++ = (unsigned char)('0' + (unsigned)v);
 
+// **************** NanaZip Modification Start ****************
+// The separator between the digits, as it is set in Windows.
+static wchar_t GetThousandSeparator() throw()
+{
+  static const wchar_t separator = []() -> wchar_t
+  {
+    wchar_t s[8];
+    const int len = ::GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_STHOUSAND, s, ARRAY_SIZE(s));
+    return len == 2 ? s[0] : L' ';
+  }();
+  return separator;
+}
+// **************** NanaZip Modification End ****************
+
 static void ConvertSizeToString(UInt64 val, wchar_t *s) throw()
 {
   unsigned char temp[32];
@@ -76,9 +90,12 @@ static void ConvertSizeToString(UInt64 val, wchar_t *s) throw()
     s += r;
   }
 
+// **************** NanaZip Modification Start ****************
+  const wchar_t separator = GetThousandSeparator();
+// **************** NanaZip Modification End ****************
   do
   {
-    s[0] = ' ';
+    s[0] = separator;
     s[1] = temp[(size_t)i - 1];
     s[2] = temp[(size_t)i - 2];
     s[3] = temp[(size_t)i - 3];

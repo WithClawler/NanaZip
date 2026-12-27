@@ -427,7 +427,11 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   _listView._panel = this;
   _listView.SetWindowProc();
 
-  _listView.SetImageList(GetSysImageList(true), LVSIL_SMALL);
+// **************** NanaZip Modification Start ****************
+  // _listView.SetImageList(GetSysImageList(true), LVSIL_SMALL);
+  _sysImageList = GetSysImageList(true);
+  _listView.SetImageList(_sysImageList, LVSIL_SMALL);
+// **************** NanaZip Modification End ****************
   _listView.SetImageList(GetSysImageList(false), LVSIL_NORMAL);
 
   // _exStyle |= LVS_EX_HEADERDRAGDROP;
@@ -498,8 +502,6 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
       XamlSource.TakeFocusRequested(
           &::K7ModernTakeFocusRequestedHandler);
   }
-
-  _sysImageList = GetSysImageList(true);
 
   _addressBarControl.UpButtonClicked(
       [this](auto&&, auto&&)
@@ -704,19 +706,14 @@ void CPanel::OnDestroy()
 {
   SaveListViewInfo();
 // **************** NanaZip Modification Start ****************
-  _listView.SetImageList(NULL, LVSIL_STATE);
-  if (_rowHeightImageList)
-  {
-    ::ImageList_Destroy(_rowHeightImageList);
-    _rowHeightImageList = NULL;
-  }
+  _listView.SetImageList(NULL, LVSIL_SMALL);
+  LalaZip::RowImages().Swap(_rowImages);
+  _rowHeight = 0;
 // **************** NanaZip Modification End ****************
   CWindow2::OnDestroy();
 }
 
 // **************** NanaZip Modification Start ****************
-// The rows of the details view are as high as the highest image of the list, so
-// an empty state image is enough for getting some space between the rows.
 void CPanel::UpdateRowHeight()
 {
   int height = 0;
@@ -725,12 +722,21 @@ void CPanel::UpdateRowHeight()
   if (height == _rowHeight)
     return;
   _rowHeight = height;
-  HIMAGELIST imageList = height == 0 ? NULL :
-      ::ImageList_Create(1, height, ILC_COLOR32, 1, 0);
-  _listView.SetImageList(imageList, LVSIL_STATE);
-  if (_rowHeightImageList)
-    ::ImageList_Destroy(_rowHeightImageList);
-  _rowHeightImageList = imageList;
+
+  LalaZip::RowImages images(_sysImageList, height);
+  const int numItems = _listView.GetItemCount();
+  for (int i = 0; i < numItems; i++)
+  {
+    LVITEMW item = {};
+    item.mask = LVIF_IMAGE;
+    item.iItem = i;
+    if (!ListView_GetItem(_listView, &item))
+      continue;
+    item.iImage = images.FromSystem(_rowImages.ToSystem(item.iImage));
+    ListView_SetItem(_listView, &item);
+  }
+  _listView.SetImageList(images.Handle() ? images.Handle() : _sysImageList, LVSIL_SMALL);
+  _rowImages.Swap(images);
 }
 // **************** NanaZip Modification End ****************
 

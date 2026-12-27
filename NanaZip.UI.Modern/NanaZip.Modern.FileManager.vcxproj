@@ -43,6 +43,7 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="LalaZip.RowImages.cpp" />
     <ClCompile Include="LalaZip.StatusBar.cpp" />
     <ClCompile Include="SevenZip\CPP\7zip\Archive\Common\ItemNameUtils.cpp" />
     <ClCompile Include="SevenZip\CPP\Common\DynLimBuf.cpp" />
@@ -191,6 +192,7 @@
     <ClCompile Include="SevenZip\CPP\7zip\UI\FileManager\ViewSettings.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="LalaZip.RowImages.h" />
     <ClInclude Include="LalaZip.StatusBar.h" />
     <ClInclude Include="SevenZip\CPP\7zip\Archive\Common\ItemNameUtils.h" />
     <ClInclude Include="SevenZip\CPP\7zip\UI\Explorer\MyExplorerCommand.h" />

@@ -653,6 +653,9 @@ HRESULT CPanel::RefreshListCtrl(const CSelectedState &state)
     item.iImage = _extToIconMap.GetIconIndex(attrib, itemName);
     if (item.iImage < 0)
       item.iImage = 0;
+// **************** NanaZip Modification Start ****************
+    item.iImage = _rowImages.FromSystem(item.iImage);
+// **************** NanaZip Modification End ****************
     if (_listView.InsertItem(&item) == -1)
       return E_FAIL;
     listViewItemCount++;
@@ -806,6 +809,9 @@ HRESULT CPanel::RefreshListCtrl(const CSelectedState &state)
 
     if (item.iImage < 0)
       item.iImage = 0;
+// **************** NanaZip Modification Start ****************
+    item.iImage = _rowImages.FromSystem(item.iImage);
+// **************** NanaZip Modification End ****************
 
     if (_listView.InsertItem(&item) == -1)
       return E_FAIL;

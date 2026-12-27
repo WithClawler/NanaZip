@@ -14,9 +14,12 @@
 namespace winrt
 {
     using Windows::Foundation::Point;
+    using Windows::UI::Xaml::FrameworkElement;
+    using Windows::UI::Xaml::ThicknessHelper;
     using Windows::UI::Xaml::Visibility;
     using Windows::UI::Xaml::Automation::AutomationProperties;
     using Windows::UI::Xaml::Controls::Button;
+    using Windows::UI::Xaml::Controls::Control;
     using Windows::UI::Xaml::Controls::TextBlock;
     using Windows::UI::Xaml::Controls::ToolTipService;
 }
@@ -149,6 +152,18 @@ namespace winrt::NanaZip::Modern::implementation
             winrt::ToolTipService::SetToolTip(
                 Buttons[i],
                 Visible ? nullptr : winrt::box_value(Labels[i].Text()));
+
+            // Without the labels, the buttons only need the space for the icons.
+            if (Visible)
+            {
+                Buttons[i].ClearValue(winrt::FrameworkElement::MinWidthProperty());
+                Buttons[i].ClearValue(winrt::Control::PaddingProperty());
+            }
+            else
+            {
+                Buttons[i].MinWidth(36);
+                Buttons[i].Padding(winrt::ThicknessHelper::FromUniformLength(0));
+            }
         }
     }
 

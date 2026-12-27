@@ -43,6 +43,9 @@
 #include "MyCom2.h"
 #include "ProgressDialog2.h"
 #include "SysIconUtils.h"
+// **************** NanaZip Modification Start ****************
+#include "../../../../../LalaZip.RowImages.h"
+// **************** NanaZip Modification End ****************
 
 #ifdef UNDER_CE
 #define NON_CE_VAR(_v_)
@@ -436,7 +439,7 @@ public:
   HWND _addressBarWindow{ nullptr };
   winrt::NanaZip::Modern::AddressBar _addressBarControl{ nullptr };
   HWND _statusBarWindow{ nullptr };
-  HIMAGELIST _rowHeightImageList{ nullptr };
+  LalaZip::RowImages _rowImages;
   int _rowHeight{ 0 };
   void UpdateRowHeight();
   HIMAGELIST _sysImageList{ nullptr };
