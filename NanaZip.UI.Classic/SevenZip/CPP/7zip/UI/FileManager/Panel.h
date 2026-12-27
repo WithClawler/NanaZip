@@ -192,6 +192,9 @@ enum MyMessages
   #ifdef UNDER_CE
   , kRefresh_HeaderComboBox
   #endif
+  // **************** NanaZip Modification Start ****************
+  , kCloseAfterExtractMessage
+  // **************** NanaZip Modification End ****************
 };
 
 UString GetFolderPath(IFolderFolder *folder);
@@ -346,6 +349,9 @@ class CPanel: public NWindows::NControl::CWindow2
 
 public:
   HWND _mainWindow;
+  // **************** NanaZip Modification Start ****************
+  UString m_StartupArchivePath;
+  // **************** NanaZip Modification End ****************
   CPanelCallback *_panelCallback;
 
   void SysIconsWereChanged() { _extToIconMap.Clear(); }
@@ -869,6 +875,10 @@ public:
   void GetFilePaths(const CRecordVector<UInt32> &indices, UStringVector &paths, bool allowFolders = false);
   void ExtractArchives();
   void ExtractFromArchive();
+  // **************** NanaZip Modification Start ****************
+  void ExtractOpenedArchive(const UString &archivePath, const UString &outFolder);
+  void OnCloseAfterExtract();
+  // **************** NanaZip Modification End ****************
   void TestArchives();
 
   // **************** NanaZip Modification Start ****************

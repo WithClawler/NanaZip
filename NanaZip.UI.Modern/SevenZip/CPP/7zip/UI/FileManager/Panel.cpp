@@ -20,6 +20,9 @@
 
 #include "../Common/ArchiveName.h"
 #include "../Common/CompressCall.h"
+// **************** NanaZip Modification Start ****************
+#include "../Common/ExitCode.h"
+// **************** NanaZip Modification End ****************
 #include "../Common/ZipRegistry.h"
 
 #include "../Agent/IFolderArchive.h"
@@ -29,6 +32,9 @@
 #include "FSFolder.h"
 #include "FormatUtils.h"
 #include "Panel.h"
+// **************** NanaZip Modification Start ****************
+#include "RegistryUtils.h"
+// **************** NanaZip Modification End ****************
 #include "RootFolder.h"
 // **************** NanaZip Modification Start ****************
 #include <K7Base.h>
@@ -139,6 +145,11 @@ HRESULT CPanel::Create(HWND mainWindow, HWND parentWindow, UINT id,
     return E_FAIL;
   PanelCreated = true;
 
+  // **************** NanaZip Modification Start ****************
+  if (needOpenArc && !_parentFolders.IsEmpty())
+    m_StartupArchivePath = _parentFolders[0].VirtualPath;
+  // **************** NanaZip Modification End ****************
+
   return S_OK;
 }
 
@@ -164,6 +175,11 @@ LRESULT CPanel::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
       if (_processStatusBar)
         Refresh_StatusBar();
       return 0;
+    // **************** NanaZip Modification Start ****************
+    case kCloseAfterExtractMessage:
+      OnCloseAfterExtract();
+      return 0;
+    // **************** NanaZip Modification End ****************
     #ifdef UNDER_CE
     case kRefresh_HeaderComboBox:
       LoadFullPathAndShow();
@@ -1283,19 +1299,108 @@ void CPanel::CopyFromArchive()
 
     if (wantsExtractAll || !this->_panelCallback->OnCopyOrExtract())
     {
-        UStringVector paths;
-        paths.Add(archivePath);
-        UString outFolder = ::GetSubFolderNameForExtract2(archivePath);
+        this->ExtractOpenedArchive(
+            archivePath,
+            ::GetSubFolderNameForExtract2(archivePath));
+    }
+}
+// **************** NanaZip Modification End ****************
 
-        CContextMenuInfo ci;
-        ci.Load();
+// **************** NanaZip Modification Start ****************
+namespace
+{
+    struct ExtractionWaitContext
+    {
+        HANDLE ProcessHandle;
+        HWND PanelWindowHandle;
+    };
 
-        ::ExtractArchives(
-            paths,
-            outFolder,
-            true, // showDialog
-            false, // elimDup
-            ci.WriteZone);
+    DWORD WINAPI ExtractionWaitThread(
+        _In_ LPVOID Parameter)
+    {
+        ExtractionWaitContext* Context =
+            reinterpret_cast<ExtractionWaitContext*>(Parameter);
+
+        DWORD ExitCode = NExitCode::kFatalError;
+        ::WaitForSingleObject(Context->ProcessHandle, INFINITE);
+        if (::GetExitCodeProcess(Context->ProcessHandle, &ExitCode) &&
+            ExitCode == NExitCode::kSuccess)
+        {
+            ::PostMessageW(
+                Context->PanelWindowHandle,
+                kCloseAfterExtractMessage,
+                0,
+                0);
+        }
+
+        ::CloseHandle(Context->ProcessHandle);
+        delete Context;
+        return 0;
+    }
+}
+
+void CPanel::ExtractOpenedArchive(
+    const UString &archivePath,
+    const UString &outFolder)
+{
+    UStringVector paths;
+    paths.Add(archivePath);
+
+    CContextMenuInfo ci;
+    ci.Load();
+
+    CFmSettings settings;
+    settings.Load();
+    bool closeAfterExtract =
+        settings.CloseAfterExtract &&
+        archivePath == this->m_StartupArchivePath;
+
+    HANDLE processHandle = nullptr;
+    ::ExtractArchives(
+        paths,
+        outFolder,
+        true, // showDialog
+        false, // elimDup
+        ci.WriteZone,
+        false, // smartExtract
+        false, // openFolder
+        closeAfterExtract ? &processHandle : nullptr);
+    if (!processHandle)
+    {
+        return;
+    }
+
+    ExtractionWaitContext* Context = new ExtractionWaitContext();
+    Context->ProcessHandle = processHandle;
+    Context->PanelWindowHandle = *this;
+    HANDLE ThreadHandle = ::CreateThread(
+        nullptr,
+        0,
+        ::ExtractionWaitThread,
+        Context,
+        0,
+        nullptr);
+    if (!ThreadHandle)
+    {
+        ::CloseHandle(processHandle);
+        delete Context;
+        return;
+    }
+    ::CloseHandle(ThreadHandle);
+}
+
+void CPanel::OnCloseAfterExtract()
+{
+    if (this->_parentFolders.IsEmpty() ||
+        this->_parentFolders[0].VirtualPath != this->m_StartupArchivePath)
+    {
+        return;
+    }
+
+    // The main window is disabled while a modal dialog is open.
+    if (::IsWindowEnabled(this->_mainWindow))
+    {
+        ::PostMessageW(this->_mainWindow, WM_CLOSE, 0, 0);
     }
 }
 // **************** NanaZip Modification End ****************

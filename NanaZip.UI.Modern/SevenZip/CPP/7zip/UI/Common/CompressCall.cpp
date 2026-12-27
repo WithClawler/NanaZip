@@ -74,7 +74,11 @@ static void ErrorMessageHRESULT(HRESULT res, LPCWSTR s = NULL)
 static HRESULT Call7zGui(const UString &params,
     // LPCWSTR curDir,
     bool waitFinish,
-    NSynchronization::CBaseEvent *event)
+    // **************** NanaZip Modification Start ****************
+    // NSynchronization::CBaseEvent *event)
+    NSynchronization::CBaseEvent *event,
+    HANDLE *processHandle = NULL)
+    // **************** NanaZip Modification End ****************
 {
   UString imageName = fs2us(NWindows::NDLL::GetModuleDirPrefix());
   imageName += k7zGui;
@@ -94,6 +98,10 @@ static HRESULT Call7zGui(const UString &params,
     HANDLE handles[] = { process, *event };
     ::WaitForMultipleObjects(ARRAY_SIZE(handles), handles, FALSE, INFINITE);
   }
+  // **************** NanaZip Modification Start ****************
+  if (processHandle)
+    *processHandle = process.Detach();
+  // **************** NanaZip Modification End ****************
   return S_OK;
 }
 
@@ -239,7 +247,10 @@ HRESULT CompressFiles(
   MY_TRY_FINISH
 }
 
-static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, bool isHash)
+// **************** NanaZip Modification Start ****************
+// static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, bool isHash)
+static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, bool isHash, HANDLE *processHandle = NULL)
+// **************** NanaZip Modification End ****************
 {
   AddLagePagesSwitch(params);
   params += (isHash ? kHashIncludeSwitches : kArcIncludeSwitches);
@@ -247,14 +258,17 @@ static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, 
   NSynchronization::CManualResetEvent event;
   HRESULT result = CreateMap(arcPaths, fileMapping, event, params);
   if (result == S_OK)
-    result = Call7zGui(params, false, &event);
+    // **************** NanaZip Modification Start ****************
+    // result = Call7zGui(params, false, &event);
+    result = Call7zGui(params, false, &event, processHandle);
+    // **************** NanaZip Modification End ****************
   if (result != S_OK)
     ErrorMessageHRESULT(result);
 }
 
 // **************** NanaZip Modification Start ****************
 // void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bool showDialog, bool elimDup, UInt32 writeZone);
-void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract, bool openFolder)
+void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract, bool openFolder, HANDLE *processHandle)
 // **************** NanaZip Modification End ****************
 {
   MY_TRY_BEGIN
@@ -279,7 +293,10 @@ void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bo
   }
   if (showDialog)
     params += kShowDialogSwitch;
-  ExtractGroupCommand(arcPaths, params, false);
+  // **************** NanaZip Modification Start ****************
+  // ExtractGroupCommand(arcPaths, params, false);
+  ExtractGroupCommand(arcPaths, params, false, processHandle);
+  // **************** NanaZip Modification End ****************
   MY_TRY_FINISH_VOID
 }
 

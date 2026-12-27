@@ -29,6 +29,10 @@ struct CFmSettings
 
   bool ShowSystemMenu;
 
+  // **************** NanaZip Modification Start ****************
+  bool CloseAfterExtract;
+  // **************** NanaZip Modification End ****************
+
   void Save() const;
   void Load();
 };

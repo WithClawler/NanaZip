@@ -33,6 +33,9 @@ static LPCTSTR const kAlternativeSelection = TEXT("AlternativeSelection");
 // static LPCTSTR const kUnderline = TEXT("Underline");
 
 static LPCTSTR const kShowSystemMenu = TEXT("ShowSystemMenu");
+// **************** NanaZip Modification Start ****************
+static LPCTSTR const kCloseAfterExtract = TEXT("CloseAfterExtract");
+// **************** NanaZip Modification End ****************
 
 // static LPCTSTR const kLockMemoryAdd = TEXT("LockMemoryAdd");
 static LPCTSTR const kLargePages = TEXT("LargePages");
@@ -131,6 +134,9 @@ void CFmSettings::Save() const
   // SaveOption(kUnderline, Underline);
 
   SaveOption(kShowSystemMenu, ShowSystemMenu);
+  // **************** NanaZip Modification Start ****************
+  SaveOption(kCloseAfterExtract, CloseAfterExtract);
+  // **************** NanaZip Modification End ****************
 }
 
 void CFmSettings::Load()
@@ -145,6 +151,10 @@ void CFmSettings::Load()
 
   ShowSystemMenu = false;
 
+  // **************** NanaZip Modification Start ****************
+  CloseAfterExtract = false;
+  // **************** NanaZip Modification End ****************
+
   CKey key;
   if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
   {
@@ -157,6 +167,9 @@ void CFmSettings::Load()
     // ReadOption(key, kUnderline, Underline);
 
     ReadOption(key, kShowSystemMenu, ShowSystemMenu );
+    // **************** NanaZip Modification Start ****************
+    ReadOption(key, kCloseAfterExtract, CloseAfterExtract);
+    // **************** NanaZip Modification End ****************
   }
 }
 
