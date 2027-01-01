@@ -101,7 +101,7 @@ if ($Scale -ne 100) {
   Start-Sleep 3
 }
 Add-AppxPackage -Register (Join-Path $PackageRoot 'AppxManifest.xml')
-Get-StartApps | Where-Object { $_.AppID -like 'LalaZip*' } | Out-String | Write-Host
+Get-StartApps | Where-Object { $_.AppID -like '*LalaZip*' } | Out-String | Write-Host
 
 $Source = 'C:\look\source'; $Folder = 'C:\look\archive'
 New-Item -ItemType Directory -Force "$Source\Photos", "$Source\Documents", $Folder | Out-Null

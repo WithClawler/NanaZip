@@ -1,0 +1,160 @@
+name: LalaZip Store
+
+# Builds the x64 and ARM64 bundle for the Microsoft Store and checks it on
+# Windows Server and on Windows 11. The bundle stays unsigned because the Store
+# signs it.
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run:
+        description: Run which has the bundle to check, instead of building it
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: inputs.bundle_run == ''
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: microsoft/setup-msbuild@v3
+      - name: Use the identity from the Store
+        shell: pwsh
+        run: .\LalaZip.Setup\StoreIdentity.ps1
+      - name: Restore
+        run: |
+          dotnet nuget locals all --clear
+          MSBuild -m -v:minimal BuildAllTargets.proj "-t:RefreshVersion;Restore"
+      - name: Build
+        run: MSBuild -m -v:minimal NanaZipPackage/NanaZipPackage.wapproj -p:Configuration=Release -p:Platform=x64 -p:PreferredToolArchitecture=x64
+      - name: Collect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory bundle, unpacked | Out-Null
+          $Bundle = @(Get-ChildItem Output/Binaries/AppPackages -Recurse -Filter *.msixbundle)
+          if ($Bundle.Count -ne 1) { throw "$($Bundle.Count) bundles" }
+          Copy-Item $Bundle[0].FullName bundle/LalaZip.msixbundle
+          tar -xf bundle/LalaZip.msixbundle -C unpacked
+          foreach ($Architecture in 'x64', 'arm64') {
+            $Root = "package-$Architecture"
+            New-Item -ItemType Directory $Root | Out-Null
+            tar -xf (Get-ChildItem unpacked -Filter "*_$Architecture.msix").FullName -C $Root
+            Remove-Item "$Root/AppxSignature.p7x", "$Root/AppxBlockMap.xml", "$Root/AppxMetadata" -Recurse -ErrorAction SilentlyContinue
+            ([xml](Get-Content "$Root/AppxManifest.xml")).Package.Identity | Format-List Name, Publisher, Version, ProcessorArchitecture
+          }
+          Get-ChildItem bundle, unpacked | ForEach-Object { '{0,12:n0} {1}' -f $_.Length, $_.Name }
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: bundle
+          path: bundle
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: package-x64
+          path: package-x64
+          retention-days: 14
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: package-arm64
+          path: package-arm64
+          retention-days: 14
+
+  install:
+    needs: build
+    if: always() && (needs.build.result == 'success' || inputs.bundle_run != '')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: bundle
+          path: bundle
+          run-id: ${{ inputs.bundle_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - shell: powershell
+        run: .\LalaZip.Checks\Store.ps1 -Bundle (Resolve-Path bundle\LalaZip.msixbundle)
+
+  certify:
+    needs: build
+    if: always() && (needs.build.result == 'success' || inputs.bundle_run != '')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: bundle
+          path: bundle
+          run-id: ${{ inputs.bundle_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - shell: powershell
+        run: .\LalaZip.Checks\Store.ps1 -Bundle (Resolve-Path bundle\LalaZip.msixbundle) -Certify
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: certification
+          path: certification.xml
+
+  check:
+    needs: build
+    if: always() && (needs.build.result == 'success' || inputs.bundle_run != '')
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [menu, window, setting]
+        target: [{os: windows-latest, architecture: x64}, {os: windows-11-arm, architecture: arm64}]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: package-${{ matrix.target.architecture }}
+          path: package
+          run-id: ${{ inputs.bundle_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - shell: powershell
+        run: |
+          powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\LalaZip.Checks\Check.ps1 -PackageRoot (Resolve-Path package) -Variant ${{ matrix.target.architecture }} -ExpectWhenEnabled opened -Suite ${{ matrix.suite }}
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: result-${{ matrix.target.architecture }}-${{ matrix.suite }}
+          path: result-${{ matrix.target.architecture }}-${{ matrix.suite }}
+
+  look:
+    needs: build
+    if: always() && (needs.build.result == 'success' || inputs.bundle_run != '')
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ko-KR, en-US]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: package-x64
+          path: package
+          run-id: ${{ inputs.bundle_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - shell: powershell
+        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\LalaZip.Checks\Look.ps1 -PackageRoot (Resolve-Path package) -Theme light -Language ${{ matrix.language }} -Scale 150
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: look-${{ matrix.language }}
+          path: look-*

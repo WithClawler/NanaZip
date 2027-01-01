@@ -541,7 +541,7 @@ reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWO
 auditpol /set /subcategory:'{0CCE922B-69AE-11D9-BED3-505054503030}' /success:enable | Out-Null
 reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit /t REG_DWORD /f /v ProcessCreationIncludeCmdLine_Enabled /d 1 | Out-Null
 Add-AppxPackage -Register (Join-Path $PackageRoot 'AppxManifest.xml')
-Get-AppxPackage LalaZip | Format-List Name, Version, InstallLocation, Status | Out-String | Write-Host
+Get-AppxPackage *LalaZip | Format-List Name, Version, InstallLocation, Status | Out-String | Write-Host
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 5 }
 Close-Folders
 

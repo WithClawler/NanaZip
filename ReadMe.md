@@ -27,9 +27,16 @@ stay installed next to it.
 - `BuildAllTargets.cmd` builds everything, the same way as NanaZip does.
 - `.github/workflows/LalaZip.yml` builds the x64 package, checks it on Windows,
   takes screenshots and compares the speed with another build.
+- `.github/workflows/Store.yml` builds and checks the x64 and ARM64 bundle for the
+  Microsoft Store.
 - `Assets/LalaZip/Generate.py` draws the icons again from the SVG files.
 
 The project files keep the names from NanaZip, so its updates are easy to merge.
+
+## Privacy
+
+LalaZip collects nothing and does not connect to the internet. See
+[Privacy.md](Privacy.md).
 
 ## License
 
