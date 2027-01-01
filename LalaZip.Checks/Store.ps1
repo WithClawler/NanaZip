@@ -1,6 +1,7 @@
-# Installs the bundle for the Store on a PC without developer mode and uses it.
-# The Store signs the real one, so a copy gets a certificate for this check.
-param([Parameter(Mandatory)][string]$Bundle, [switch]$Certify)
+# Installs the bundle for the Store on a PC without developer mode, starts it and
+# removes it. With -Keep it stays installed for Check.ps1. The Store signs the
+# real one, so a copy gets a certificate for this check.
+param([Parameter(Mandatory)][string]$Bundle, [switch]$Certify, [switch]$Keep)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -59,24 +60,7 @@ if ($Window.Path -notlike "$($Installed.InstallLocation)\*") { throw "Another bu
 "It has started: $($Window.MainWindowTitle)"
 $Window | Stop-Process
 
-$Folder = Join-Path $env:TEMP 'LalaZip check'
-New-Item -ItemType Directory -Force "$Folder\in" | Out-Null
-Set-Location $Folder
-$Bytes = New-Object byte[] 3000000
-(New-Object Random 7).NextBytes($Bytes)
-[IO.File]::WriteAllBytes("$Folder\in\data.bin", $Bytes)
-Set-Content "$Folder\in\text.txt" ('LalaZip ' * 20000)
-$Tool = "$env:LOCALAPPDATA\Microsoft\WindowsApps\LalaZipC.exe"
-foreach ($Type in '7z', 'zip', 'tar') {
-  & $Tool a "-t$Type" "test.$Type" '.\in\*' | Out-Null
-  if ($LASTEXITCODE) { throw "Compressing $Type failed" }
-  & $Tool x "test.$Type" "-o$Folder\out-$Type" -y | Out-Null
-  if ($LASTEXITCODE) { throw "Extracting $Type failed" }
-  foreach ($Name in 'data.bin', 'text.txt') {
-    if ((Get-FileHash "in\$Name").Hash -ne (Get-FileHash "out-$Type\$Name").Hash) { throw "$Name differs after $Type" }
-  }
-  "$Type is the same after compressing and extracting"
-}
+if ($Keep) { return }
 Remove-AppxPackage $Installed.PackageFullName
 if (Get-AppxPackage $Content.Identity.Name) { throw 'The package is still installed' }
 'It is removed'

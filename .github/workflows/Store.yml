@@ -120,13 +120,15 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: package-${{ matrix.target.architecture }}
-          path: package
+          name: bundle
+          path: bundle
           run-id: ${{ inputs.bundle_run || github.run_id }}
           github-token: ${{ github.token }}
       - shell: powershell
+        run: .\LalaZip.Checks\Store.ps1 -Bundle (Resolve-Path bundle\LalaZip.msixbundle) -Keep
+      - shell: powershell
         run: |
-          powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\LalaZip.Checks\Check.ps1 -PackageRoot (Resolve-Path package) -Variant ${{ matrix.target.architecture }} -ExpectWhenEnabled opened -Suite ${{ matrix.suite }}
+          powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\LalaZip.Checks\Check.ps1 -Variant ${{ matrix.target.architecture }} -ExpectWhenEnabled opened -Suite ${{ matrix.suite }}
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v7.0.1
         if: always()

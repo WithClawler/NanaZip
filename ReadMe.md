@@ -28,7 +28,8 @@ stay installed next to it.
 - `.github/workflows/LalaZip.yml` builds the x64 package, checks it on Windows,
   takes screenshots and compares the speed with another build.
 - `.github/workflows/Store.yml` builds and checks the x64 and ARM64 bundle for the
-  Microsoft Store.
+  Microsoft Store. This one has no command line names such as `LalaZipC`, because
+  the Store does not allow apps which are hidden from the start menu.
 - `Assets/LalaZip/Generate.py` draws the icons again from the SVG files.
 
 The project files keep the names from NanaZip, so its updates are easy to merge.

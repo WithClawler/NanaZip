@@ -1,5 +1,6 @@
 param(
-  [Parameter(Mandatory)][string]$PackageRoot,
+  # Folder of the unpacked package. Without it the installed package is checked.
+  [string]$PackageRoot,
   [Parameter(Mandatory)][string]$Variant,
   [Parameter(Mandatory)][ValidateSet('opened', 'none')][string]$ExpectWhenEnabled,
   [ValidateSet('menu', 'window', 'setting')][string]$Suite = 'menu'
@@ -270,6 +271,26 @@ function Set-OptionInDialog([string]$Name, [int]$Checked) {
   Close-Folders
 }
 
+function Test-Compress([string]$Type) {
+  $Folder = "C:\nzcheck\compress-$Type"
+  New-Item -ItemType Directory -Force "$Folder\data" | Out-Null
+  $Bytes = New-Object byte[] 3000000
+  (New-Object Random 7).NextBytes($Bytes)
+  [IO.File]::WriteAllBytes("$Folder\data\random.bin", $Bytes)
+  Set-Content "$Folder\data\text.txt" ('LalaZip ' * 20000)
+  [void][Menu]::Run("$Folder\data", "Add to `"data.$Type`"")
+  $Created = Wait-Until { (Test-Path "$Folder\data.$Type") -and (Get-Extractor).Count -eq 0 } 20
+  Move-Item "$Folder\data" "$Folder\original"
+  if ($Created) { [void][Menu]::Run("$Folder\data.$Type", 'Extract Here') }
+  [void](Wait-Until { (Test-Path "$Folder\data\text.txt") -and (Get-Extractor).Count -eq 0 } 20)
+  Save-Screen "compress-$Type"
+  $Same = @('random.bin', 'text.txt' | Where-Object {
+    (Test-Path "$Folder\data\$_") -and (Get-FileHash "$Folder\data\$_").Hash -eq (Get-FileHash "$Folder\original\$_").Hash
+  }).Count -eq 2
+  Add-Result "compress / $Type" 'same' $(if (-not $Created) { 'not-created' } elseif ($Same) { 'same' } else { 'different' }) ''
+  Close-Folders
+}
+
 function Test-Several([string]$Stage, [string]$Expected) {
   $Folder = New-Case "$Stage-several"
   Copy-Item "$Folder\sample.zip" "$Folder\second.zip"
@@ -537,10 +558,12 @@ function Complete-Check {
   exit $Failed
 }
 
-reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
 auditpol /set /subcategory:'{0CCE922B-69AE-11D9-BED3-505054503030}' /success:enable | Out-Null
 reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit /t REG_DWORD /f /v ProcessCreationIncludeCmdLine_Enabled /d 1 | Out-Null
-Add-AppxPackage -Register (Join-Path $PackageRoot 'AppxManifest.xml')
+if ($PackageRoot) {
+  reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
+  Add-AppxPackage -Register (Join-Path $PackageRoot 'AppxManifest.xml')
+}
 Get-AppxPackage *LalaZip | Format-List Name, Version, InstallLocation, Status | Out-String | Write-Host
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 5 }
 Close-Folders
@@ -551,6 +574,8 @@ if ($Suite -eq 'setting') { Test-SettingSuite; Complete-Check }
 $Titles = $null
 try { [void][Menu]::Run((New-Case 'titles') + '\sample.zip', '-') } catch { $Titles = $_.Exception.InnerException.Message; Write-Host $Titles }
 
+Test-Compress '7z'
+Test-Compress 'zip'
 Test-Quick 'default' 'none'
 Set-OptionInDialog 'tick' 1
 Test-Quick 'enabled' $ExpectWhenEnabled
